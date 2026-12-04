@@ -38,9 +38,17 @@ button { font: inherit; color: inherit; }
 
 /* Bar atas */
 .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 22px 0; font-size: 14px; }
-.mark { font: 800 20px/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.mark { font: 800 20px/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
 .bar a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--rule); }
 .bar a:hover { color: var(--ink); border-color: var(--ink); }
+.bar-right { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 6px 20px; }
+.lang { display: flex; gap: 2px; }
+.lang button {
+  background: none; border: 0; padding: 2px 5px; cursor: pointer; font-size: 13px; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--ink-soft); border-bottom: 2px solid transparent;
+}
+.lang button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.lang button:hover { color: var(--ink); }
 
 /* Bab skenario */
 .chapters { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 56px; }
@@ -158,10 +166,16 @@ footer a { color: var(--ink); }
 <div class="wrap">
   <header class="bar">
     <span class="mark">War Tiket</span>
-    <a id="repo-link" href="https://github.com/kocwng/war-ticket" rel="noopener">Source code dan raw data di GitHub</a>
+    <div class="bar-right">
+      <a id="repo-link" href="https://github.com/kocwng/war-ticket" rel="noopener" data-en="Source code and raw data on GitHub">Source code dan raw data di GitHub</a>
+      <div class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" data-lang="id" lang="id" aria-pressed="true" title="Bahasa Indonesia">ID</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
+    </div>
   </header>
 
-  <nav class="chapters" role="tablist" aria-label="Skenario">
+  <nav class="chapters" role="tablist" aria-label="Skenario" data-aria-en="Scenario">
     <button role="tab" data-sc="normal" aria-selected="true"><b>1</b>Baseline</button>
     <button role="tab" data-sc="slow" aria-selected="false"><b>2</b>Slow DB</button>
     <button role="tab" data-sc="load" aria-selected="false"><b>3</b>Concurrency</button>
@@ -170,25 +184,25 @@ footer a { color: var(--ink); }
   <h1 id="headline"></h1>
   <p class="lede" id="lede"></p>
 
-  <div class="picker" id="picker" role="radiogroup" aria-label="Pilih run"></div>
+  <div class="picker" id="picker" role="radiogroup" aria-label="Pilih run" data-aria-en="Choose a run"></div>
 
   <section class="stage" aria-label="Replay">
     <div class="readout">
-      <div><span class="lbl">Jam</span><span class="big" id="r-clock">10:00:00</span><span class="sub" id="r-ms"></span></div>
-      <div><span class="lbl">Stok tersisa</span><span class="big" id="r-stock">0</span><span class="sub" id="r-cap"></span></div>
-      <div><span class="lbl">Tiket terbit</span><span class="big" id="r-sold">0</span><span class="sub" id="r-sold-sub"></span></div>
-      <div><span class="lbl">In-flight request</span><span class="big" id="r-active">0</span><span class="sub" id="r-wait"></span></div>
+      <div><span class="lbl" data-en="Clock">Jam</span><span class="big" id="r-clock">10:00:00</span><span class="sub" id="r-ms"></span></div>
+      <div><span class="lbl" data-en="Stock left">Stok tersisa</span><span class="big" id="r-stock">0</span><span class="sub" id="r-cap"></span></div>
+      <div><span class="lbl" data-en="Tickets issued">Tiket terbit</span><span class="big" id="r-sold">0</span><span class="sub" id="r-sold-sub"></span></div>
+      <div><span class="lbl" data-en="In-flight requests">In-flight request</span><span class="big" id="r-active">0</span><span class="sub" id="r-wait"></span></div>
     </div>
 
     <div class="plot" id="plot">
-      <canvas id="c-stock" aria-label="Grafik stok tiket terhadap waktu"></canvas>
-      <canvas id="c-active" aria-label="Grafik request di server terhadap waktu"></canvas>
+      <canvas id="c-stock" aria-label="Grafik stok tiket terhadap waktu" data-aria-en="Ticket stock over time"></canvas>
+      <canvas id="c-active" aria-label="Grafik request di server terhadap waktu" data-aria-en="Requests on the server over time"></canvas>
     </div>
     <div class="plot-cap"><span id="cap-left">Atas: sisa stok. Bawah: in-flight request.</span><span id="cap-right"></span></div>
 
     <div class="transport">
       <button id="play" type="button"><span class="glyph" aria-hidden="true"></span><span id="play-label">Putar</span></button>
-      <input type="range" id="scrub" min="0" max="1000" step="1" value="1000" aria-label="Scrub timeline replay">
+      <input type="range" id="scrub" min="0" max="1000" step="1" value="1000" aria-label="Scrub timeline replay" data-aria-en="Scrub the replay timeline">
     </div>
     <p class="note" id="speed-note"></p>
 
@@ -211,37 +225,80 @@ footer a { color: var(--ink); }
        di mesin lain. -->
   <section class="specs" aria-labelledby="specs-title">
     <h2 id="specs-title">Test setup</h2>
-    <p class="note spec-hint">Hover atau tap nilainya untuk melihat perannya di pengujian ini.</p>
+    <p class="note spec-hint" data-en="Hover or tap a value to see what it does in this test.">Hover atau tap nilainya untuk melihat perannya di pengujian ini.</p>
     <div class="spec-grid">
       <div>
         <h3>Hardware</h3>
         <dl>
-          <div><dt>Laptop</dt><dd class="tip" tabindex="0" data-tip="Host tempat semua komponen jalan: app, Postgres, Redis, dan k6. Karena k6 ikut memakai CPU yang sama, angka absolutnya ikut terpengaruh. Yang paling bisa dipegang adalah perbandingan antarstrategi.">MacBook Air M2 (2022)</dd></div>
-          <div><dt>CPU</dt><dd class="tip" tabindex="0" data-tip="Apple M2 punya 4 performance core dan 4 efficiency core. App Go cuma boleh memakai 2 core, sisanya dipakai Postgres, Redis, dan k6.">8 core, 4 performance + 4 efficiency</dd></div>
-          <div><dt>RAM</dt><dd class="tip" tabindex="0" data-tip="Total memory laptop. Docker hanya diberi sebagian, sisanya untuk macOS.">8 GB</dd></div>
-          <div><dt>Docker</dt><dd class="tip" tabindex="0" data-tip="Semua komponen jalan di container. Di Mac, container berjalan di dalam Linux VM, dan VM itu yang dapat jatah 8 CPU dan 3,8 GB.">Docker Desktop 29.7, VM 8 CPU dan 3,8 GB</dd></div>
-          <div><dt>Container app</dt><dd class="tip" tabindex="0" data-tip="Resource limit khusus untuk app Go. Versi Python dan Rust nanti dapat limit yang sama supaya perbandingan antarbahasa adil. Go otomatis menyesuaikan GOMAXPROCS ke 2 CPU ini.">Limit 2 CPU dan 512 MB</dd></div>
+          <div><dt>Laptop</dt><dd class="tip" tabindex="0"
+            data-tip="Host tempat semua komponen jalan: app, Postgres, Redis, dan k6. Karena k6 ikut memakai CPU yang sama, angka absolutnya ikut terpengaruh. Yang paling bisa dipegang adalah perbandingan antarstrategi."
+            data-tip-en="The host running every component: the app, Postgres, Redis, and k6. Since k6 shares the same CPU, absolute numbers are affected too. The comparison between strategies is the part you can rely on most.">MacBook Air M2 (2022)</dd></div>
+          <div><dt>CPU</dt><dd class="tip" tabindex="0"
+            data-tip="Apple M2 punya 4 performance core dan 4 efficiency core. App Go cuma boleh memakai 2 core, sisanya dipakai Postgres, Redis, dan k6."
+            data-tip-en="The Apple M2 has 4 performance cores and 4 efficiency cores. The Go app is only allowed 2 cores, and the rest go to Postgres, Redis, and k6."
+            data-en="8 cores, 4 performance + 4 efficiency">8 core, 4 performance + 4 efficiency</dd></div>
+          <div><dt>RAM</dt><dd class="tip" tabindex="0"
+            data-tip="Total memory laptop. Docker hanya diberi sebagian, sisanya untuk macOS."
+            data-tip-en="Total memory on the laptop. Docker only gets part of it, the rest stays with macOS.">8 GB</dd></div>
+          <div><dt>Docker</dt><dd class="tip" tabindex="0"
+            data-tip="Semua komponen jalan di container. Di Mac, container berjalan di dalam Linux VM, dan VM itu yang dapat jatah 8 CPU dan 3,8 GB."
+            data-tip-en="Every component runs in a container. On a Mac, containers run inside a Linux VM, and that VM is what gets 8 CPUs and 3.8 GB."
+            data-en="Docker Desktop 29.7, VM with 8 CPUs and 3.8 GB">Docker Desktop 29.7, VM 8 CPU dan 3,8 GB</dd></div>
+          <div><dt data-en="App container">Container app</dt><dd class="tip" tabindex="0"
+            data-tip="Resource limit khusus untuk app Go. Versi Python dan Rust nanti dapat limit yang sama supaya perbandingan antarbahasa adil. Go otomatis menyesuaikan GOMAXPROCS ke 2 CPU ini."
+            data-tip-en="Resource limit for the Go app only. The Python and Rust versions will get the same limit so the language comparison stays fair. Go sets GOMAXPROCS to these 2 CPUs automatically."
+            data-en="2 CPU and 512 MB limit">Limit 2 CPU dan 512 MB</dd></div>
         </dl>
       </div>
       <div>
         <h3>Stack</h3>
         <dl>
-          <div><dt>Bahasa</dt><dd class="tip" tabindex="0" data-tip="API server ditulis dengan Go. Routing pakai net/http dari standard library, tanpa framework, supaya yang terukur adalah strateginya, bukan overhead framework.">Go 1.27, router <code>net/http</code> bawaan</dd></div>
-          <div><dt>Database</dt><dd class="tip" tabindex="0" data-tip="Primary database, berisi tabel events (stok) dan tickets. Strategi tanpa lock dan FOR UPDATE bekerja langsung di sini. App membuka paling banyak 20 koneksi lewat driver pgx, dan connection pool inilah yang jadi rebutan saat database lambat.">PostgreSQL 17, connection pool 20 (pgx v5)</dd></div>
-          <div><dt>Stock store & queue</dt><dd class="tip" tabindex="0" data-tip="In-memory store untuk stok di strategi Redis dan waiting room. Lua script menggabungkan check dan decrement stok jadi satu operasi atomic. Stream orders menampung tiket yang belum di-persist ke Postgres.">Redis 7.4, Lua script dan stream (go-redis v9)</dd></div>
-          <div><dt>Image app</dt><dd class="tip" tabindex="0" data-tip="Ukuran Docker image app Go. Isinya cuma satu binary, tanpa shell atau package manager, jadi kecil dan attack surface-nya sempit.">6 MB, distroless</dd></div>
-          <div><dt>Fault injection</dt><dd class="tip" tabindex="0" data-tip="Proxy di antara app dan Postgres. Di skenario slow DB, Toxiproxy menambah latency sekitar 40 ms ke setiap response dari Postgres untuk mensimulasikan database yang sedang sibuk.">Toxiproxy 2.9, +40 ms ±10 ms per query</dd></div>
+          <div><dt data-en="Language">Bahasa</dt><dd class="tip" tabindex="0"
+            data-tip="API server ditulis dengan Go. Routing pakai net/http dari standard library, tanpa framework, supaya yang terukur adalah strateginya, bukan overhead framework."
+            data-tip-en="The API server is written in Go. Routing uses net/http from the standard library with no framework, so what gets measured is the strategy, not framework overhead."
+            data-en="Go 1.27, standard library <code>net/http</code> router">Go 1.27, router <code>net/http</code> bawaan</dd></div>
+          <div><dt>Database</dt><dd class="tip" tabindex="0"
+            data-tip="Primary database, berisi tabel events (stok) dan tickets. Strategi tanpa lock dan FOR UPDATE bekerja langsung di sini. App membuka paling banyak 20 koneksi lewat driver pgx, dan connection pool inilah yang jadi rebutan saat database lambat."
+            data-tip-en="The primary database, holding the events (stock) and tickets tables. The no-lock and FOR UPDATE strategies work directly against it. The app opens at most 20 connections through the pgx driver, and this connection pool is what everyone fights over when the database is slow."
+            data-en="PostgreSQL 17, connection pool of 20 (pgx v5)">PostgreSQL 17, connection pool 20 (pgx v5)</dd></div>
+          <div><dt>Stock store & queue</dt><dd class="tip" tabindex="0"
+            data-tip="In-memory store untuk stok di strategi Redis dan waiting room. Lua script menggabungkan check dan decrement stok jadi satu operasi atomic. Stream orders menampung tiket yang belum di-persist ke Postgres."
+            data-tip-en="In-memory store for stock in the Redis and waiting room strategies. A Lua script combines the stock check and decrement into one atomic operation. The orders stream holds tickets that haven't been persisted to Postgres yet."
+            data-en="Redis 7.4, Lua script and stream (go-redis v9)">Redis 7.4, Lua script dan stream (go-redis v9)</dd></div>
+          <div><dt data-en="App image">Image app</dt><dd class="tip" tabindex="0"
+            data-tip="Ukuran Docker image app Go. Isinya cuma satu binary, tanpa shell atau package manager, jadi kecil dan attack surface-nya sempit."
+            data-tip-en="Size of the Go app's Docker image. It contains a single binary with no shell or package manager, so it stays small with a narrow attack surface.">6 MB, distroless</dd></div>
+          <div><dt>Fault injection</dt><dd class="tip" tabindex="0"
+            data-tip="Proxy di antara app dan Postgres. Di skenario slow DB, Toxiproxy menambah latency sekitar 40 ms ke setiap response dari Postgres untuk mensimulasikan database yang sedang sibuk."
+            data-tip-en="A proxy between the app and Postgres. In the slow DB scenario, Toxiproxy adds about 40 ms of latency to every response from Postgres to simulate a busy database.">Toxiproxy 2.9, +40 ms ±10 ms per query</dd></div>
         </dl>
       </div>
       <div>
         <h3>Methodology</h3>
         <dl>
-          <div><dt>Load generator</dt><dd class="tip" tabindex="0" data-tip="Load testing tool dari Grafana. k6 menjalankan ribuan virtual user (VU) yang menembak endpoint purchase, lalu mencatat latency dan status code setiap request.">k6 0.54</dd></div>
-          <div><dt>Load</dt><dd class="tip" tabindex="0" data-tip="Setiap pembeli punya user_id unik dan membeli satu kali. 1.000 request dikirim concurrent sampai 5.000 pembeli habis. Stok sengaja jauh lebih kecil dari jumlah pembeli supaya terjadi contention.">5.000 pembeli, 1.000 concurrent, stok 500</dd></div>
-          <div><dt>Timeout</dt><dd class="tip" tabindex="0" data-tip="Kalau request belum selesai dalam 2 detik, context-nya di-cancel dan server membalas 504. Timeout ini yang membuat strategi berbasis database gagal saat database lambat.">2 detik per request</dd></div>
-          <div><dt>Runs</dt><dd class="tip" tabindex="0" data-tip="Setiap strategi dijalankan 5 kali secara interleaved, supaya kalau laptop makin panas dampaknya terbagi rata. Satu run warm-up dibuang dulu supaya connection pool dan cache sudah siap.">5 run per strategi, plus 1 warm-up</dd></div>
-          <div><dt>Sampling</dt><dd class="tip" tabindex="0" data-tip="Server mencatat jumlah tiket terbit dan in-flight request setiap 10 ms. Data itulah yang jadi grafik di atas. Latency dan error diukur k6 dari sisi client.">Stok dan in-flight request tiap 10 ms dari server, latency dan error dari k6</dd></div>
-          <div><dt>Replay</dt><dd class="tip" tabindex="0" data-tip="Yang di-replay bukan run terbaik, tapi run dengan p50 paling tengah dari lima run. Tabel di atas memakai median dari kelima run.">Run dengan p50 median. Tabel memakai median.</dd></div>
+          <div><dt>Load generator</dt><dd class="tip" tabindex="0"
+            data-tip="Load testing tool dari Grafana. k6 menjalankan ribuan virtual user (VU) yang menembak endpoint purchase, lalu mencatat latency dan status code setiap request."
+            data-tip-en="A load testing tool from Grafana. k6 runs thousands of virtual users (VUs) hitting the purchase endpoint, and records the latency and status code of every request.">k6 0.54</dd></div>
+          <div><dt>Load</dt><dd class="tip" tabindex="0"
+            data-tip="Setiap pembeli punya user_id unik dan membeli satu kali. 1.000 request dikirim concurrent sampai 5.000 pembeli habis. Stok sengaja jauh lebih kecil dari jumlah pembeli supaya terjadi contention."
+            data-tip-en="Each buyer has a unique user_id and buys once. 1,000 requests are sent concurrently until all 5,000 buyers are done. Stock is deliberately much smaller than the number of buyers to force contention."
+            data-en="5,000 buyers, 1,000 concurrent, 500 in stock">5.000 pembeli, 1.000 concurrent, stok 500</dd></div>
+          <div><dt>Timeout</dt><dd class="tip" tabindex="0"
+            data-tip="Kalau request belum selesai dalam 2 detik, context-nya di-cancel dan server membalas 504. Timeout ini yang membuat strategi berbasis database gagal saat database lambat."
+            data-tip-en="If a request isn't done within 2 seconds, its context is cancelled and the server replies 504. This timeout is what makes the database-backed strategies fail when the database is slow."
+            data-en="2 seconds per request">2 detik per request</dd></div>
+          <div><dt>Runs</dt><dd class="tip" tabindex="0"
+            data-tip="Setiap strategi dijalankan 5 kali secara interleaved, supaya kalau laptop makin panas dampaknya terbagi rata. Satu run warm-up dibuang dulu supaya connection pool dan cache sudah siap."
+            data-tip-en="Each strategy runs 5 times, interleaved, so if the laptop heats up the effect is spread evenly. One warm-up run is discarded first so the connection pool and caches are ready."
+            data-en="5 runs per strategy, plus 1 warm-up">5 run per strategi, plus 1 warm-up</dd></div>
+          <div><dt>Sampling</dt><dd class="tip" tabindex="0"
+            data-tip="Server mencatat jumlah tiket terbit dan in-flight request setiap 10 ms. Data itulah yang jadi grafik di atas. Latency dan error diukur k6 dari sisi client."
+            data-tip-en="The server records tickets issued and in-flight requests every 10 ms. That data is what the chart above draws. Latency and errors are measured by k6 on the client side."
+            data-en="Stock and in-flight requests every 10 ms from the server, latency and errors from k6">Stok dan in-flight request tiap 10 ms dari server, latency dan error dari k6</dd></div>
+          <div><dt>Replay</dt><dd class="tip" tabindex="0"
+            data-tip="Yang di-replay bukan run terbaik, tapi run dengan p50 paling tengah dari lima run. Tabel di atas memakai median dari kelima run."
+            data-tip-en="The replay isn't the best run. It's the run whose p50 sits in the middle of the five. The table above uses the median across all five runs."
+            data-en="The run with the median p50. The table uses medians.">Run dengan p50 median. Tabel memakai median.</dd></div>
         </dl>
       </div>
     </div>
@@ -257,71 +314,185 @@ footer a { color: var(--ink); }
   const D = window.WAR_TICKET_DATA;
   const $ = (s) => document.querySelector(s);
 
+  /*
+  ---------- Bahasa ----------
+  Urutan pilihan: ?lang= di URL, pilihan terakhir di localStorage, lalu bahasa browser.
+  Link dari porto yang berbahasa Inggris cukup menambah ?lang=en.
+  */
+  const LANGS = ["id", "en"];
+  function initialLang() {
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(q)) return q;
+    try { const s = localStorage.getItem("wt-lang"); if (LANGS.includes(s)) return s; } catch (e) { /* abaikan */ }
+    return (navigator.language || "").toLowerCase().startsWith("id") ? "id" : "en";
+  }
+  let LANG = initialLang();
+  const loc = () => (LANG === "en" ? "en-US" : "id-ID");
+
+  // ---------- Format ----------
+  const sec = () => (LANG === "en" ? " s" : " dtk");
+  const fmt = (n) => Math.round(n).toLocaleString(loc());
+  const ms = (v) => v >= 1000
+    ? (v / 1000).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + sec()
+    : Math.round(v).toLocaleString(loc()) + " ms";
+  const secs = (t) => (t / 1000).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + sec();
+  const hms = (t) => { const s = Math.floor(Math.max(0, t) / 1000); return `10:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+
   // ---------- Teks ----------
-  const NAME = {
-    naive: "Tanpa lock", forupdate: "FOR UPDATE", redis: "Redis", queue: "Waiting room",
-    "50": "50 concurrent", "200": "200 concurrent", "1000": "1.000 concurrent"
-  };
-  const FULL = {
-    naive: "Tanpa lock", forupdate: "SELECT … FOR UPDATE", redis: "Redis + Lua script", queue: "Waiting room + Redis"
-  };
   const SCENARIO = {
-    normal: { keys: ["naive", "forupdate", "redis", "queue"], def: "naive",
-      table: "Semua strategi, baseline", note: "5.000 pembeli, 1.000 concurrent request, stok 500. Median dari 5 run, range min–max di bawah angka." },
-    slow: { keys: ["naive", "forupdate", "redis", "queue"], def: "naive",
-      table: "Semua strategi, slow DB", note: "Latency +40 ms per query ke Postgres lewat Toxiproxy. Median dari 5 run." },
-    load: { keys: ["50", "200", "1000"], def: "50",
-      table: "Naive di berbagai level concurrency", note: "Strategi naive, latency DB +40 ms. Satu run per level concurrency." }
+    normal: { keys: ["naive", "forupdate", "redis", "queue"], def: "naive" },
+    slow: { keys: ["naive", "forupdate", "redis", "queue"], def: "naive" },
+    load: { keys: ["50", "200", "1000"], def: "50" }
   };
 
   // Judul memakai [r]...[/r] untuk bagian yang dicetak merah.
-  const HEAD = {
-    normal: {
-      naive: "Tanpa lock, stok 500 terjual [r]1.000 tiket.[/r]",
-      forupdate: "Row lock bikin stok aman, tapi request harus menunggu lock.",
-      redis: "Stok dipindah ke Redis, atomic dan 5× lebih cepat.",
-      queue: "Waiting room membatasi load, stok tetap pas."
+  const TEXT = {
+    id: {
+      name: { naive: "Tanpa lock", forupdate: "FOR UPDATE", redis: "Redis", queue: "Waiting room" },
+      full: { naive: "Tanpa lock", forupdate: "SELECT … FOR UPDATE", redis: "Redis + Lua script", queue: "Waiting room + Redis" },
+      table: {
+        normal: ["Semua strategi, baseline", "5.000 pembeli, 1.000 concurrent request, stok 500. Median dari 5 run, range min–max di bawah angka."],
+        slow: ["Semua strategi, slow DB", "Latency +40 ms per query ke Postgres lewat Toxiproxy. Median dari 5 run."],
+        load: ["Naive di berbagai level concurrency", "Strategi naive, latency DB +40 ms. Satu run per level concurrency."]
+      },
+      head: {
+        normal: {
+          naive: "Tanpa lock, stok 500 terjual [r]1.000 tiket.[/r]",
+          forupdate: "Row lock bikin stok aman, tapi request harus menunggu lock.",
+          redis: "Stok dipindah ke Redis, atomic dan 5× lebih cepat.",
+          queue: "Waiting room membatasi load, stok tetap pas."
+        },
+        slow: {
+          naive: "Database lambat 40 ms, [r]tidak ada tiket terjual.[/r]",
+          forupdate: "Dengan row lock, [r]cuma 1 tiket[/r] yang sempat terjual.",
+          redis: "Database lambat tidak terasa di request path Redis.",
+          queue: "Waiting room tetap normal, nol timeout."
+        },
+        load: {
+          "50": "Di 50 concurrent request, race condition belum kelihatan.",
+          "200": "Di 200 concurrent request, [r]oversold 100 tiket.[/r]",
+          "1000": "Di 1.000 concurrent request, [r]sistemnya collapse.[/r]"
+        }
+      },
+      story: {
+        normal: {
+          naive: "Check stok dan decrement stok jalan di dua query terpisah. Di antara keduanya, request lain membaca stok yang sama dan ikut lolos. Kelima run berhenti tepat di 1.000 tiket, sama dengan jumlah concurrent request.",
+          forupdate: "Baris stok di-lock dengan `SELECT … FOR UPDATE` selama transaction, jadi decrement berjalan satu per satu. Stoknya aman, tapi setiap request harus menunggu lock dilepas. Median latency 207 ms, sekitar 5× lebih lambat dari versi Redis.",
+          redis: "Check dan decrement stok digabung dalam satu Lua script yang dieksekusi Redis secara atomic. Database tidak disentuh sama sekali di request path. Tiket di-persist ke Postgres secara async oleh worker, dan setelah selesai stok di Redis dan Postgres selalu sama.",
+          queue: "Request beli hanya enqueue pembeli ke Redis, lalu langsung dibalas 202. 64 worker memproses queue secara FIFO, jadi concurrency ke stok tidak pernah lebih dari 64. Setelah stok habis, request baru langsung ditolak tanpa masuk queue."
+        },
+        slow: {
+          naive: "Setiap query diperlambat 40 ms. Versi naive butuh 4 query per request, sementara connection pool cuma punya 20 koneksi untuk 1.000 request. Sebelum query keempat sempat jalan, request-nya sudah kena timeout 2 detik. Database tetap bekerja, tapi hasilnya terbuang untuk request yang sudah timeout.",
+          forupdate: "Lock dipegang selama 4 query, dan tiap query sekarang butuh sekitar 45 ms. Throughput-nya jadi cuma sekitar 5 transaction per detik, dan request lain menunggu sampai timeout. Dari lima run, median-nya 1 tiket dari 500.",
+          redis: "Request path hanya bicara dengan Redis, jadi database yang lambat tidak ikut memperlambatnya. Yang melambat cuma worker yang persist tiket ke Postgres di background. Median latency 36 ms, sama seperti baseline.",
+          queue: "Sama seperti versi Redis, database tidak ada di request path. Tidak ada request yang timeout, dan median latency-nya 43 ms."
+        },
+        load: {
+          "50": "Kode naive dan database lambat yang sama. Dengan 50 concurrent request, tidak ada dua request yang kebetulan membaca stok terakhir bersamaan, jadi hasilnya pas 500. Race condition-nya tetap ada, cuma belum ke-trigger.",
+          "200": "Dengan 200 concurrent request, beberapa request mulai membaca stok terakhir bersamaan. Hasilnya 600 tiket untuk 500 kursi, dan median latency sudah 1,5 detik karena request menunggu koneksi dari connection pool.",
+          "1000": "Dengan 1.000 concurrent request, terlalu banyak request yang menunggu koneksi dari connection pool. Tidak ada request yang selesai sebelum timeout, jadi tidak ada tiket yang terjual. Kodenya sama persis dengan dua run sebelumnya."
+        }
+      },
+      ev: {
+        start: (b, v, c) => `Mulai: ${b} pembeli, ${v} concurrent request, stok ${c}.`,
+        peakA: (n) => `Peak ${n} in-flight request.`,
+        peakW: (n) => `Peak queue length ${n}.`,
+        first: "Tiket pertama terbit.",
+        zero: "Stok habis tepat di 0.",
+        over: (n) => `Tiket ke-${n} terbit, mulai oversold.`,
+        doneOver: (s, o) => `Selesai: ${s} tiket, oversold ${o}.`,
+        doneTimeout: (s, n) => `Selesai: ${s} tiket, ${n} request timeout.`,
+        doneOk: (s) => `Selesai: ${s} tiket, tanpa oversold.`
+      },
+      ui: {
+        oversold: (n) => `oversold ${n}`, capacity: (n) => `kapasitas ${n}`,
+        inQueue: (n) => `${n} di queue`,
+        play: "Putar", pause: "Jeda", replay: "Putar ulang", resume: "Lanjut",
+        which: (n) => `Run ke-${n} dari 5, dipilih karena p50-nya median.`,
+        extra: "Run tambahan di luar 5 run utama.",
+        speed: (d, s, w) => `Durasi asli ${d}, di-replay pada ${s}× supaya sempat terlihat. ${w}`,
+        capLeft: (q) => "Atas: sisa stok. Bawah: in-flight request" + (q ? ", garis putus-putus = queue length." : "."),
+        seats: (n) => `${n} kursi`, soldOut: "habis",
+        thStrategy: "Strategi", thConc: "Concurrency", thSold: "Tiket terbit",
+        code: "Kode: commit", raw: "Raw data:", repro: "Reproduce:",
+        desc: "Replay load test backend war tiket: empat strategi menjaga stok saat 1.000 concurrent request menyerbu endpoint purchase."
+      }
     },
-    slow: {
-      naive: "Database lambat 40 ms, [r]tidak ada tiket terjual.[/r]",
-      forupdate: "Dengan row lock, [r]cuma 1 tiket[/r] yang sempat terjual.",
-      redis: "Database lambat tidak terasa di request path Redis.",
-      queue: "Waiting room tetap normal, nol timeout."
-    },
-    load: {
-      "50": "Di 50 concurrent request, race condition belum kelihatan.",
-      "200": "Di 200 concurrent request, [r]oversold 100 tiket.[/r]",
-      "1000": "Di 1.000 concurrent request, [r]sistemnya collapse.[/r]"
+
+    en: {
+      name: { naive: "No lock", forupdate: "FOR UPDATE", redis: "Redis", queue: "Waiting room" },
+      full: { naive: "No lock", forupdate: "SELECT … FOR UPDATE", redis: "Redis + Lua script", queue: "Waiting room + Redis" },
+      table: {
+        normal: ["All strategies, baseline", "5,000 buyers, 1,000 concurrent requests, 500 in stock. Median of 5 runs, min–max range under each number."],
+        slow: ["All strategies, slow DB", "+40 ms latency on every Postgres query through Toxiproxy. Median of 5 runs."],
+        load: ["Naive at different concurrency levels", "Naive strategy, DB latency +40 ms. One run per concurrency level."]
+      },
+      head: {
+        normal: {
+          naive: "No lock, and 500 seats sold [r]1,000 tickets.[/r]",
+          forupdate: "A row lock keeps stock safe, but every request waits for it.",
+          redis: "Stock moved to Redis, atomic and 5× faster.",
+          queue: "A waiting room caps the load, and stock stays exact."
+        },
+        slow: {
+          naive: "Database 40 ms slower, [r]zero tickets sold.[/r]",
+          forupdate: "With a row lock, [r]only 1 ticket[/r] got sold.",
+          redis: "The slow database never reaches the Redis request path.",
+          queue: "The waiting room holds steady, zero timeouts."
+        },
+        load: {
+          "50": "At 50 concurrent requests, the race condition stays hidden.",
+          "200": "At 200 concurrent requests, [r]100 tickets oversold.[/r]",
+          "1000": "At 1,000 concurrent requests, [r]the system collapses.[/r]"
+        }
+      },
+      story: {
+        normal: {
+          naive: "The stock check and the decrement run as two separate queries. In between, other requests read the same stock and get through too. All five runs stopped at exactly 1,000 tickets, the same as the number of concurrent requests.",
+          forupdate: "The stock row is locked with `SELECT … FOR UPDATE` for the whole transaction, so decrements happen one at a time. Stock stays safe, but every request has to wait for the lock to be released. Median latency is 207 ms, about 5× slower than the Redis version.",
+          redis: "Check and decrement are combined in one Lua script that Redis executes atomically. The request path never touches the database. A worker persists tickets to Postgres asynchronously, and once it's done, stock in Redis and Postgres always matches.",
+          queue: "A purchase request only enqueues the buyer in Redis and gets a 202 right away. 64 workers drain the queue in FIFO order, so concurrency on the stock never goes above 64. Once stock runs out, new requests are rejected immediately without entering the queue."
+        },
+        slow: {
+          naive: "Every query is slowed down by 40 ms. The naive version needs 4 queries per request, while the connection pool only has 20 connections for 1,000 requests. Before the fourth query gets a chance to run, the request has already hit the 2-second timeout. The database keeps working, but its results go to requests that have already timed out.",
+          forupdate: "The lock is held across 4 queries, and each query now takes about 45 ms. Throughput drops to roughly 5 transactions per second, and every other request waits until it times out. Across five runs, the median is 1 ticket out of 500.",
+          redis: "The request path only talks to Redis, so a slow database doesn't slow it down. Only the background worker that persists tickets to Postgres gets slower. Median latency is 36 ms, same as the baseline.",
+          queue: "Like the Redis version, the database isn't in the request path. No request timed out, and median latency is 43 ms."
+        },
+        load: {
+          "50": "Same naive code, same slow database. With 50 concurrent requests, no two requests happen to read the last unit of stock at the same moment, so the result is exactly 500. The race condition is still there, it just hasn't been triggered.",
+          "200": "With 200 concurrent requests, some of them start reading the last unit of stock at the same moment. The result is 600 tickets for 500 seats, and median latency is already 1.5 seconds because requests are waiting for a connection from the pool.",
+          "1000": "With 1,000 concurrent requests, too many of them are waiting for a connection from the pool. None finish before the timeout, so no tickets get sold. The code is exactly the same as in the two runs before."
+        }
+      },
+      ev: {
+        start: (b, v, c) => `Start: ${b} buyers, ${v} concurrent requests, ${c} in stock.`,
+        peakA: (n) => `Peak of ${n} in-flight requests.`,
+        peakW: (n) => `Peak queue length ${n}.`,
+        first: "First ticket issued.",
+        zero: "Stock hits exactly 0.",
+        over: (n) => `Ticket #${n} issued, oversold begins.`,
+        doneOver: (s, o) => `Done: ${s} tickets, ${o} oversold.`,
+        doneTimeout: (s, n) => `Done: ${s} tickets, ${n} requests timed out.`,
+        doneOk: (s) => `Done: ${s} tickets, no oversold.`
+      },
+      ui: {
+        oversold: (n) => `oversold ${n}`, capacity: (n) => `capacity ${n}`,
+        inQueue: (n) => `${n} in queue`,
+        play: "Play", pause: "Pause", replay: "Replay", resume: "Resume",
+        which: (n) => `Run ${n} of 5, picked because its p50 is the median.`,
+        extra: "An extra run outside the 5 main runs.",
+        speed: (d, s, w) => `Real duration ${d}, replayed at ${s}× so you can follow it. ${w}`,
+        capLeft: (q) => "Top: stock left. Bottom: in-flight requests" + (q ? ", dashed line = queue length." : "."),
+        seats: (n) => `${n} seats`, soldOut: "sold out",
+        thStrategy: "Strategy", thConc: "Concurrency", thSold: "Tickets issued",
+        code: "Code: commit", raw: "Raw data:", repro: "Reproduce:",
+        desc: "Load test replay of a flash-sale ticketing backend: four strategies for keeping stock correct when 1,000 concurrent requests hit the purchase endpoint."
+      }
     }
   };
-
-  const STORY = {
-    normal: {
-      naive: "Check stok dan decrement stok jalan di dua query terpisah. Di antara keduanya, request lain membaca stok yang sama dan ikut lolos. Kelima run berhenti tepat di 1.000 tiket, sama dengan jumlah concurrent request.",
-      forupdate: "Baris stok di-lock dengan `SELECT … FOR UPDATE` selama transaction, jadi decrement berjalan satu per satu. Stoknya aman, tapi setiap request harus menunggu lock dilepas. Median latency 207 ms, sekitar 5× lebih lambat dari versi Redis.",
-      redis: "Check dan decrement stok digabung dalam satu Lua script yang dieksekusi Redis secara atomic. Database tidak disentuh sama sekali di request path. Tiket di-persist ke Postgres secara async oleh worker, dan setelah selesai stok di Redis dan Postgres selalu sama.",
-      queue: "Request beli hanya enqueue pembeli ke Redis, lalu langsung dibalas 202. 64 worker memproses queue secara FIFO, jadi concurrency ke stok tidak pernah lebih dari 64. Setelah stok habis, request baru langsung ditolak tanpa masuk queue."
-    },
-    slow: {
-      naive: "Setiap query diperlambat 40 ms. Versi naive butuh 4 query per request, sementara connection pool cuma punya 20 koneksi untuk 1.000 request. Sebelum query keempat sempat jalan, request-nya sudah kena timeout 2 detik. Database tetap bekerja, tapi hasilnya terbuang untuk request yang sudah timeout.",
-      forupdate: "Lock dipegang selama 4 query, dan tiap query sekarang butuh sekitar 45 ms. Throughput-nya jadi cuma sekitar 5 transaction per detik, dan request lain menunggu sampai timeout. Dari lima run, median-nya 1 tiket dari 500.",
-      redis: "Request path hanya bicara dengan Redis, jadi database yang lambat tidak ikut memperlambatnya. Yang melambat cuma worker yang persist tiket ke Postgres di background. Median latency 36 ms, sama seperti baseline.",
-      queue: "Sama seperti versi Redis, database tidak ada di request path. Tidak ada request yang timeout, dan median latency-nya 43 ms."
-    },
-    load: {
-      "50": "Kode naive dan database lambat yang sama. Dengan 50 concurrent request, tidak ada dua request yang kebetulan membaca stok terakhir bersamaan, jadi hasilnya pas 500. Race condition-nya tetap ada, cuma belum ke-trigger.",
-      "200": "Dengan 200 concurrent request, beberapa request mulai membaca stok terakhir bersamaan. Hasilnya 600 tiket untuk 500 kursi, dan median latency sudah 1,5 detik karena request menunggu koneksi dari connection pool.",
-      "1000": "Dengan 1.000 concurrent request, terlalu banyak request yang menunggu koneksi dari connection pool. Tidak ada request yang selesai sebelum timeout, jadi tidak ada tiket yang terjual. Kodenya sama persis dengan dua run sebelumnya."
-    }
-  };
-
-  // ---------- Format ----------
-  const fmt = (n) => Math.round(n).toLocaleString("id-ID");
-  const ms = (v) => v >= 1000
-    ? (v / 1000).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " dtk"
-    : Math.round(v).toLocaleString("id-ID") + " ms";
-  const secs = (t) => (t / 1000).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " dtk";
-  const hms = (t) => { const s = Math.floor(Math.max(0, t) / 1000); return `10:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+  const T = () => TEXT[LANG];
+  const NAME = (k) => T().name[k] || `${fmt(+k)} concurrent`;
 
   // ---------- State ----------
   const S = { sc: "normal", key: "naive", tc: 0, playing: false, last: 0 };
@@ -343,17 +514,18 @@ footer a { color: var(--ink); }
       if (act > peakA[0]) peakA = [act, t];
       if (wait > peakW[0]) peakW = [wait, t];
     }
-    ev.push([0, "", `Mulai: ${fmt(r.buyers)} pembeli, ${fmt(r.vus)} concurrent request, stok ${fmt(cap)}.`]);
-    if (peakA[0] > 0) ev.push([peakA[1], "", `Peak ${fmt(peakA[0])} in-flight request.`]);
-    if (peakW[0] > 0) ev.push([peakW[1], "", `Peak queue length ${fmt(peakW[0])}.`]);
-    if (first !== null) ev.push([first, "", "Tiket pertama terbit."]);
-    if (zero !== null && over === null) ev.push([zero, "", "Stok habis tepat di 0."]);
-    if (over !== null) ev.push([over, "bad", `Tiket ke-${fmt(cap + 1)} terbit, mulai oversold.`]);
+    const E = T().ev;
+    ev.push([0, "", E.start(fmt(r.buyers), fmt(r.vus), fmt(cap))]);
+    if (peakA[0] > 0) ev.push([peakA[1], "", E.peakA(fmt(peakA[0]))]);
+    if (peakW[0] > 0) ev.push([peakW[1], "", E.peakW(fmt(peakW[0]))]);
+    if (first !== null) ev.push([first, "", E.first]);
+    if (zero !== null && over === null) ev.push([zero, "", E.zero]);
+    if (over !== null) ev.push([over, "bad", E.over(fmt(cap + 1))]);
     const end = endT(r), sold = r.tickets;
-    if (sold > cap) ev.push([end, "bad", `Selesai: ${fmt(sold)} tiket, oversold ${fmt(sold - cap)}.`]);
-    else if (sold === 0 && r.e504 > 0) ev.push([end, "bad", `Selesai: 0 tiket, ${fmt(r.e504)} request timeout.`]);
-    else if (sold < cap && r.e504 > 0) ev.push([end, "bad", `Selesai: ${fmt(sold)} tiket, ${fmt(r.e504)} request timeout.`]);
-    else ev.push([end, "", `Selesai: ${fmt(sold)} tiket, tanpa oversold.`]);
+    if (sold > cap) ev.push([end, "bad", E.doneOver(fmt(sold), fmt(sold - cap))]);
+    else if (sold === 0 && r.e504 > 0) ev.push([end, "bad", E.doneTimeout(fmt(0), fmt(r.e504))]);
+    else if (sold < cap && r.e504 > 0) ev.push([end, "bad", E.doneTimeout(fmt(sold), fmt(r.e504))]);
+    else ev.push([end, "", E.doneOk(fmt(sold))]);
     return ev.sort((a, b) => a[0] - b[0]);
   }
 
@@ -366,15 +538,15 @@ footer a { color: var(--ink); }
     $("#r-ms").textContent = `+${secs(S.tc)}`;
     const left = cap - sold;
     const st = $("#r-stock"); st.textContent = fmt(left); st.className = "big" + (left < 0 ? " red" : "");
-    $("#r-cap").textContent = left < 0 ? `oversold ${fmt(-left)}` : `kapasitas ${fmt(cap)}`;
+    $("#r-cap").textContent = left < 0 ? T().ui.oversold(fmt(-left)) : T().ui.capacity(fmt(cap));
     $("#r-sold").textContent = fmt(sold);
     $("#r-sold-sub").textContent = done && r.e504 ? `${fmt(r.e504)} × 504 timeout` : done ? `${fmt(r.soldOut)} × 409 sold out` : "";
     $("#r-active").textContent = fmt(act);
-    $("#r-wait").textContent = r.strategy === "queue" ? `${fmt(wait)} di queue` : "concurrent";
+    $("#r-wait").textContent = r.strategy === "queue" ? T().ui.inQueue(fmt(wait)) : "concurrent";
 
     const pb = $("#play");
     pb.classList.toggle("pause", S.playing);
-    $("#play-label").textContent = S.playing ? "Jeda" : done ? "Putar ulang" : "Lanjut";
+    $("#play-label").textContent = S.playing ? T().ui.pause : done ? T().ui.replay : T().ui.resume;
     $("#scrub").value = Math.min(S.tc, end);
 
     if (!evCache) evCache = eventsOf(r);
@@ -394,7 +566,7 @@ footer a { color: var(--ink); }
 
   function renderHeadline() {
     const h = $("#headline"); h.textContent = "";
-    const parts = HEAD[S.sc][S.key].split(/(\[r\].*?\[\/r\])/);
+    const parts = T().head[S.sc][S.key].split(/(\[r\].*?\[\/r\])/);
     for (const p of parts) {
       if (!p) continue;
       const m = p.match(/^\[r\](.*)\[\/r\]$/);
@@ -403,7 +575,7 @@ footer a { color: var(--ink); }
     }
     // `kode` di narasi dirender sebagai <code>
     const lede = $("#lede"); lede.textContent = "";
-    STORY[S.sc][S.key].split(/(`[^`]+`)/).forEach((p) => {
+    T().story[S.sc][S.key].split(/(`[^`]+`)/).forEach((p) => {
       if (!p) return;
       if (p.startsWith("`")) { const c = document.createElement("code"); c.textContent = p.slice(1, -1); lede.append(c); }
       else lede.append(document.createTextNode(p));
@@ -416,7 +588,7 @@ footer a { color: var(--ink); }
       const b = document.createElement("button");
       b.type = "button"; b.setAttribute("role", "radio"); b.id = `pick-${S.sc}-${k}`;
       b.setAttribute("aria-checked", String(k === S.key));
-      b.textContent = NAME[k];
+      b.textContent = NAME(k);
       b.addEventListener("click", () => choose(S.sc, k, true));
       box.append(b);
     }
@@ -429,17 +601,16 @@ footer a { color: var(--ink); }
     $("#scrub").max = end;
     const sp = speed();
     const m = r.dir.match(/\/r(\d+)-/);
-    const which = m ? `Run ke-${m[1]} dari 5, dipilih karena p50-nya median.` : "Run tambahan di luar 5 run utama.";
-    $("#speed-note").textContent = `Durasi asli ${secs(end)}, di-replay pada ${sp.toLocaleString("id-ID", { maximumFractionDigits: 2 })}× supaya sempat terlihat. ${which}`;
+    const which = m ? T().ui.which(m[1]) : T().ui.extra;
+    $("#speed-note").textContent = T().ui.speed(secs(end), sp.toLocaleString(loc(), { maximumFractionDigits: 2 }), which);
     $("#cap-right").textContent = `p50 ${ms(r.p50)} · p99 ${ms(r.p99)}`;
-    $("#cap-left").textContent = "Atas: sisa stok. Bawah: in-flight request" +
-      (r.strategy === "queue" ? ", garis putus-putus = queue length." : ".");
+    $("#cap-left").textContent = T().ui.capLeft(r.strategy === "queue");
   }
 
   function renderTable() {
     const thead = $("#thead"), tbody = $("#tbody");
-    $("#table-title").textContent = SCENARIO[S.sc].table;
-    $("#table-note").textContent = SCENARIO[S.sc].note;
+    [$("#table-title").textContent, $("#table-note").textContent] = T().table[S.sc];
+    const U = T().ui;
     tbody.textContent = "";
     const rng = (s, f) => s.min === s.max ? "" : `<small>${f(s.min)} – ${f(s.max)}</small>`;
     const row = (key, cells) => {
@@ -450,7 +621,7 @@ footer a { color: var(--ink); }
       tbody.append(tr);
     };
     if (S.sc === "load") {
-      thead.innerHTML = "<tr><th>Concurrency</th><th>Tiket terbit</th><th>Oversold</th><th>Timeout</th><th>p50</th><th>p99</th></tr>";
+      thead.innerHTML = `<tr><th>${U.thConc}</th><th>${U.thSold}</th><th>Oversold</th><th>Timeout</th><th>p50</th><th>p99</th></tr>`;
       for (const k of SCENARIO.load.keys) {
         const r = D.load.runs[k];
         row(k, `<td>${fmt(+k)}</td><td>${fmt(r.tickets)}</td><td class="${r.oversold ? "bad" : ""}">${fmt(r.oversold)}</td>` +
@@ -458,10 +629,10 @@ footer a { color: var(--ink); }
       }
       return;
     }
-    thead.innerHTML = "<tr><th>Strategi</th><th>Tiket terbit</th><th>Oversold</th><th>Timeout</th><th>p50</th><th>p99</th></tr>";
+    thead.innerHTML = `<tr><th>${U.thStrategy}</th><th>${U.thSold}</th><th>Oversold</th><th>Timeout</th><th>p50</th><th>p99</th></tr>`;
     for (const s of D[S.sc].summary) {
       row(s.strategy,
-        `<td>${FULL[s.strategy]}</td>` +
+        `<td>${T().full[s.strategy]}</td>` +
         `<td>${fmt(s.tickets.med)}${rng(s.tickets, fmt)}</td>` +
         `<td class="${s.oversold.med ? "bad" : ""}">${fmt(s.oversold.med)}</td>` +
         `<td class="${s.e504.med ? "bad" : ""}">${fmt(s.e504.med)}${rng(s.e504, fmt)}</td>` +
@@ -500,8 +671,8 @@ footer a { color: var(--ink); }
       ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(w - PAD.r, y); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = color === c.rule ? c.soft : color; ctx.textAlign = "left"; ctx.fillText(label, w - PAD.r + 8, y);
     };
-    ref(cap, `${fmt(cap)} kursi`, c.rule, [2, 4]);
-    ref(0, "habis", c.ink, []);
+    ref(cap, T().ui.seats(fmt(cap)), c.rule, [2, 4]);
+    ref(0, T().ui.soldOut, c.ink, []);
     if (low < 0) ref(low, fmt(low), c.red, [2, 4]);
 
     // label waktu
@@ -509,7 +680,7 @@ footer a { color: var(--ink); }
     const step = nice(end / 5);
     for (let t = step; t < end; t += step) {
       ctx.textAlign = "center";
-      ctx.fillText(end < 2000 ? `${fmt(t)} ms` : `${(t / 1000).toLocaleString("id-ID")} dtk`, X(t), h - 6);
+      ctx.fillText(end < 2000 ? `${fmt(t)} ms` : `${(t / 1000).toLocaleString(loc())}${sec()}`, X(t), h - 6);
     }
     ctx.textAlign = "left"; ctx.fillText("10:00", PAD.l, h - 6);
 
@@ -647,10 +818,53 @@ footer a { color: var(--ink); }
   addEventListener("resize", hideTip);
 
   $("#repo-link").href = D.repo;
-  $("#foot-links").innerHTML =
-    `<span>Kode: commit <a href="${D.repo}/tree/${D.commit}" rel="noopener">${D.commit}</a></span>` +
-    `<span>Raw data: <a href="${D.repo}/tree/main/results-published" rel="noopener">results-published</a></span>` +
-    `<span>Reproduce: <a href="${D.repo}#mencoba-sendiri" rel="noopener">README</a></span>`;
+  function renderFooter() {
+    const U = T().ui;
+    $("#foot-links").innerHTML =
+      `<span>${U.code} <a href="${D.repo}/tree/${D.commit}" rel="noopener">${D.commit}</a></span>` +
+      `<span>${U.raw} <a href="${D.repo}/tree/main/results-published" rel="noopener">results-published</a></span>` +
+      `<span>${U.repro} <a href="${D.repo}#mencoba-sendiri" rel="noopener">README</a></span>`;
+  }
+
+  /*
+  ---------- Ganti bahasa ----------
+  Teks statis di HTML: versi Indonesia ada di isi elemen, versi Inggris di data-en,
+  data-tip-en, dan data-aria-en. Versi Indonesia disimpan dulu supaya bisa balik.
+  Teks dinamis dirender ulang tanpa mereset posisi replay.
+  */
+  function applyStatic() {
+    const en = LANG === "en";
+    document.querySelectorAll("[data-en]").forEach((el) => {
+      if (el.dataset.id === undefined) el.dataset.id = el.innerHTML;
+      el.innerHTML = en ? el.dataset.en : el.dataset.id;
+    });
+    document.querySelectorAll("[data-tip-en]").forEach((el) => {
+      if (el.dataset.tipId === undefined) el.dataset.tipId = el.dataset.tip;
+      el.dataset.tip = en ? el.dataset.tipEn : el.dataset.tipId;
+    });
+    document.querySelectorAll("[data-aria-en]").forEach((el) => {
+      if (el.dataset.ariaId === undefined) el.dataset.ariaId = el.getAttribute("aria-label");
+      el.setAttribute("aria-label", en ? el.dataset.ariaEn : el.dataset.ariaId);
+    });
+    document.documentElement.lang = LANG;
+    document.querySelector('meta[name="description"]').content = T().ui.desc;
+    document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === LANG)));
+  }
+  function setLang(l) {
+    if (!LANGS.includes(l) || l === LANG) return;
+    LANG = l;
+    try { localStorage.setItem("wt-lang", l); } catch (e) { /* abaikan */ }
+    try {
+      const u = new URL(location.href); u.searchParams.set("lang", l);
+      history.replaceState(null, "", u);
+    } catch (e) { /* abaikan */ }
+    hideTip();
+    applyStatic(); renderFooter();
+    renderPicker(); renderHeadline(); renderRunInfo(); renderTable(); render();
+  }
+  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+  applyStatic(); renderFooter();
   if (!fromHash()) choose("normal", "naive", false);
   document.fonts && document.fonts.ready.then(drawAll);
 })();
